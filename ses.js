@@ -92,5 +92,20 @@ async function kaydet(m) {
 const kayitDur = () => kayitci && kayitci.state === 'recording' && kayitci.stop();
 const kayitSil = async m => { await istek('readwrite', s => s.delete(m)); kendi.delete(m); bellek.delete(m); };
 const hepsiniSil = async () => { await istek('readwrite', s => s.clear()); kendi.clear(); bellek.clear(); };
-window.Ses = { soyle, sus, tini, dogru, bekle, kaydet, kayitDur, kayitSil, hepsiniSil, kendi, hazir: Promise.all([yukle, dbAc]), kayitVar: () => !!(db && navigator.mediaDevices && window.MediaRecorder), varMi: m => !!dizin[m] };
+/* Doğa sesi: kısa kayıt, uçları birbirine karıştırılarak kesintisiz çalar. */
+let ort = null, ortAd = null;
+const ORT = { ciftlik: ['or:kus', .16], orman: ['or:kus', .22], savan: ['or:cir', .1], dinozor: ['or:cir', .12], deniz: ['or:su', .12], kar: ['or:ruz', .16], gece: ['or:cir', .13] };
+async function ortam(ad) {
+  if (ad === ortAd) return; ortAd = ad; const eski = ort; ort = null; if (eski) { eski.g.gain.setTargetAtTime(0, ctx.currentTime, .6); clearInterval(eski.id); }
+  if (!ad || !ORT[ad]) return; let b; try { b = await tampon(ORT[ad][0]); } catch (e) {} if (!b || ortAd !== ad) return;
+  const c = ac(), g = c.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(ORT[ad][1], c.currentTime, 1.5); g.connect(c.destination); const G = 1.1, L = b.duration - G; let s = c.currentTime + .05;
+  const cal = () => { while (s < c.currentTime + 2.5) { const k = c.createBufferSource(), h = c.createGain(); k.buffer = b; h.gain.setValueAtTime(0, s); h.gain.linearRampToValueAtTime(1, s + G); h.gain.setValueAtTime(1, s + L); h.gain.linearRampToValueAtTime(0, s + L + G); k.connect(h).connect(g); k.start(s); s += L; } };
+  cal(); ort = { g, id: setInterval(() => { if (c.state !== 'running') return; if (s < c.currentTime) s = c.currentTime + .05; cal(); }, 1000) };
+}
+/* Kısa malzeme sesleri: süzülmüş gürültü */
+let gur; function vur(f, q, uz, g, gec = 0) { const c = ac(); if (!gur) { gur = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = gur.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const t = c.currentTime + gec, k = c.createBufferSource(), b = c.createBiquadFilter(), a = c.createGain(); k.buffer = gur; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0005, t + uz); k.connect(b).connect(a).connect(c.destination); k.start(t, Math.random() * .5, uz + .05); }
+const tik = () => { vur(1150, 7, .09, 1.1); vur(420, 5, .13, .9); }, tok = () => vur(240, 4, .16, .8), cit = () => { for (let i = 0; i < 4; i++) vur(1900 + Math.random() * 1400, 2, .05, .22, i * .045); }, hisir = () => { for (let i = 0; i < 7; i++) vur(3200 + Math.random() * 2500, .9, .1, .13, i * .06); };
+/* Ses kutuları: 0 pirinç … 5 çakıl */
+const cing = k => { const K = [[6200, 1.2, .035, .12, 26], [420, 6, .11, 1, 4], [2500, 3, .05, .35, 13], [1150, 9, .09, .9, 6], [3900, 14, .3, .5, 5], [760, 3, .05, .6, 18]][k]; for (let i = 0; i < K[4]; i++) vur(K[0] * (.85 + Math.random() * .3), K[1], K[2], K[3] * (.5 + Math.random() * .5), Math.random() * .75); };
+window.Ses = { ortam, tik, tok, cit, hisir, cing,  soyle, sus, tini, dogru, bekle, kaydet, kayitDur, kayitSil, hepsiniSil, kendi, hazir: Promise.all([yukle, dbAc]), kayitVar: () => !!(db && navigator.mediaDevices && window.MediaRecorder), varMi: m => !!dizin[m] };
 })();
