@@ -1,3 +1,6 @@
+/* 3 boyut ya da yükleme sorunu olursa boş ekran yerine açıklama gösterilir. */
+window.__yok = b => { const u = document.querySelector('#ust'); if (!u || u.innerHTML) return; u.innerHTML = '<div class="yetiskin"><h1></h1><p></p><p><button class="dugme">Yeniden dene</button></p></div>'; u.querySelector('h1').textContent = b ? 'Uygulama açılamadı' : 'Bu tarayıcı 3 boyutlu görüntüyü açamıyor'; u.querySelector('p').textContent = b ? 'İnternetinizi kontrol edip yeniden deneyin.' : 'Uygulamayı telefonunuzun kendi tarayıcısında açın: iPhone için Safari, Android için Chrome. Telefonunuz çok eskiyse güncelleme gerekebilir.'; u.querySelector('button').onclick = () => location.reload(); };
+setTimeout(() => { if (!window.__acildi) window.__yok(1); }, 15000);
 /* Ses: hazır konuşmalar, ailenin kendi kayıtları (yalnızca bu telefonda, IndexedDB), yumuşak tınılar. */
 (function () {
 'use strict';

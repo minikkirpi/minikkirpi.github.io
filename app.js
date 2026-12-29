@@ -97,5 +97,5 @@ async function ayarlar() {
 /* ---- Açılış ---- */
 if ('serviceWorker' in navigator) { const eski = navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => {}); if (eski) navigator.serviceWorker.addEventListener('controllerchange', () => { const id = setInterval(() => { if (!yer && !$('.yetiskin') && !$('#gecit')) { clearInterval(id); location.reload(); } }, 500); }); }
 navigator.storage?.persist?.().catch(() => {}); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
-if (otur.uyku && yas !== null) uyut(); else ana();
+if (otur.uyku && yas !== null) uyut(); else ana(); window.__acildi = 1;
 window.__t = { ana, dunya, atolye, calisma, uyut, ayarlar, D, A, M, yas: v => { yas = v; }, yer: () => yer };

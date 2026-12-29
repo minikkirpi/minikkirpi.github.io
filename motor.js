@@ -7,7 +7,8 @@ export const rast = (a = 1, b) => b === undefined ? Math.random() * a : a + Math
 export const karis = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 export const tuval = $('#tuval3');
-export const cizer = new T.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: 'high-performance' });
+let _c; try { _c = new T.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: 'high-performance' }); } catch (e) { window.__yok(); throw e; }
+export const cizer = _c;
 cizer.shadowMap.enabled = true; cizer.shadowMap.type = T.PCFSoftShadowMap; cizer.toneMapping = T.ACESFilmicToneMapping; cizer.toneMappingExposure = 1.06;
 export const kamera = new T.PerspectiveCamera(42, 1, .1, 120);
 export const durum = { sahne: null, guncelle: null, zaman: 0, olcek: 1 };
