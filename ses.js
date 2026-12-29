@@ -2,9 +2,10 @@
 (function () {
 'use strict';
 let ctx, veri, dizin = {}, calan = null, jeton = 0, db = null;
+const oturum = t => { try { navigator.audioSession.type = t; } catch (e) {} };
 const kendi = new Set(), bellek = new Map();
 const ac = () => {
-  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch (e) {} }
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); oturum('playback'); }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
 };
@@ -70,12 +71,13 @@ let kayitci = null;
 async function kaydet(m) {
   if (kayitci) return;
   sus();
-  const akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  oturum('play-and-record');
+  let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { oturum('playback'); throw e; }
   const parca = [], r = new MediaRecorder(akis);
   const son = new Promise((ok, no) => {
     r.ondataavailable = e => e.data.size && parca.push(e.data);
     r.onstop = async () => {
-      clearTimeout(sinir); akis.getTracks().forEach(t => t.stop()); kayitci = null;
+      clearTimeout(sinir); akis.getTracks().forEach(t => t.stop()); kayitci = null; oturum('playback');
       try {
         const v = await new Blob(parca, { type: r.mimeType }).arrayBuffer();
         await ac().decodeAudioData(v.slice(0)); // çalınabildiğinden emin ol

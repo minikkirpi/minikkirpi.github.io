@@ -36,6 +36,7 @@ img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
 .soru{display:grid;grid-template-rows:minmax(0,.8fr) minmax(0,1.6fr);height:100%;width:100%;gap:14px;justify-items:center}
 .soru>.ust{height:100%;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:460px}
 .soru .sec.n2,.soru .sec.n3{grid-template-columns:1fr 1fr}.soru .sec.n2 .kart,.soru .sec.n3 .kart{height:auto;max-height:none;max-width:min(180px,21vh)}.soru .sec.n3 .kart:last-child{grid-column:1/-1}
+.ust:has(.sayili)+.sec.n3{grid-template-columns:repeat(3,1fr);gap:10px}.ust:has(.sayili)+.sec.n3 .kart:last-child{grid-column:auto}.ust:has(.sayili)+.sec.n3 .kart{border-radius:26px;padding:8px}
 .ust .buyuk{height:100%;max-height:190px;aspect-ratio:1}
 .ust .kucuk{flex:0 1 76px;aspect-ratio:1;background:rgba(255,250,240,.93);border-radius:18px;padding:5px}
 .ust .bos{border:5px dashed #fff;background:rgba(255,255,255,.35)}
@@ -65,7 +66,7 @@ img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
 .parca.tut{transition:none;z-index:3}.parca.yerde{box-shadow:none;border-radius:0;z-index:1;pointer-events:none}
 .resim{position:absolute;overflow:hidden}.resim svg{position:absolute;inset:0;width:100%;height:100%}.resim>div{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1}
 /* çizim, müzik, nefes */
-#tuval{position:fixed;inset:0;background:#fffdf7;touch-action:none}
+#tuval{position:fixed;inset:0;width:100%;height:100%;background:#fffdf7;touch-action:none}
 #boyalar{position:fixed;z-index:5;right:12px;top:calc(env(safe-area-inset-top) + 12px);bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;justify-content:center;gap:12px}
 #boyalar button{width:50px;height:50px;border-radius:50%;box-shadow:var(--golge);border:5px solid #fff}#boyalar button.secili{transform:scale(1.2)}#boyalar .sil{background:var(--kagit);padding:6px}
 .tuslar{display:grid;grid-template-rows:repeat(8,1fr);gap:9px;width:min(100%,440px);height:100%;justify-items:center}

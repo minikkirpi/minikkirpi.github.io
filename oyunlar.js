@@ -143,7 +143,7 @@ const oyun = {
     if (y < 1 || n < 2) { await soyle([C.tane(n), torba('ovgu', D.ovgu)]); await bekle(400); canli(t); return 0; }
     const ds = karis([n - 1, n + 1, n - 2, n + 2].filter(x => x > 0 && x <= 10)).slice(0, 2);
     const rakam = k => `<svg viewBox="0 0 100 100"><text x="50" y="66" text-anchor="middle" font-size="66" font-weight="800" fill="#e8674f">${k}</text>${Array.from({ length: k }, (_, q) => `<circle cx="${50 + (q % 5 - (Math.min(k - Math.floor(q / 5) * 5, 5) - 1) / 2) * 13}" cy="${81 + Math.floor(q / 5) * 13}" r="4.6" fill="#3f8fe0"/>`).join('')}</svg>`;
-    return secmeli(t, { soru: S.kac, ust: `<div class="ust" style="flex-wrap:wrap;gap:4px;max-width:320px">${Array.from({ length: n }, () => `<div style="width:${n > 6 ? 48 : 62}px;height:${n > 6 ? 48 : 62}px">${img(i.img)}</div>`).join('')}</div>`, sec: [n, ...ds].map(k => ({ html: rakam(k), dogru: k === n, ad: k === n ? C.tane(k) : C.sayi(k) })) });
+    return secmeli(t, { soru: S.kac, ust: `<div class="sayili" style="display:flex;justify-content:center;flex-wrap:wrap;gap:4px;max-width:320px">${Array.from({ length: n }, () => `<div style="width:${n > 6 ? 48 : 62}px;height:${n > 6 ? 48 : 62}px">${img(i.img)}</div>`).join('')}</div>`, sec: [n, ...ds].map(k => ({ html: rakam(k), dogru: k === n, ad: k === n ? C.tane(k) : C.sayi(k) })) });
   },
   async azcok(t, y) {
     zemin(); const i = torba('azcok' + y, havuz(y).filter(x => x.tur !== 'beden')), z = seviye('azcok' + y, 2), a = 1 + r([0, 3, 5][y]), b = a + (y === 2 ? 3 - z : 4 - z), cok = r(2);
@@ -207,7 +207,7 @@ const oyun = {
     const l = D.hikayeler.filter(h => y === 0 ? h.yas === 0 : y === 1 ? h.yas < 2 : h.yas > 0), H = torba('hikaye' + y, l), ok = $('#sayfa'); let on = '';
     for (const [yer, cumle, ...ak] of H.s) {
       if (yer !== on) zemin(on = yer);
-      koy(`<div class="alan">${ak.map(a => `<div class="varlik" style="left:${a[1]}%;top:${a[2]}%;width:min(${a[3] * 1.25}%,${a[3] * .72}vh)">${img(a[0])}</div>`).join('')}</div>`);
+      koy(`<div class="alan">${ak.map(a => `<div class="varlik" style="left:${a[1]}%;top:${a[2]}%;width:min(${Math.min(a[3] * 1.25, 2 * Math.min(a[1], 100 - a[1]))}%,${a[3] * .72}vh)">${img(a[0])}</div>`).join('')}</div>`);
       await sor(cumle); await bekle(500); canli(t); ok.hidden = false;
       await new Promise((gec, no) => { const id = setInterval(() => { if (t !== tur) { clearInterval(id); no(new Kesildi()); } }, 200); ok.onclick = () => { clearInterval(id); gec(); }; });
       ok.hidden = true; await temizle(t);
@@ -258,12 +258,17 @@ const oyun = {
   },
   async ciz(t) {
     koy(`<canvas id="tuval"></canvas><div id="boyalar">${Object.values(D.renkKod).slice(0, 7).map((c, i) => `<button aria-label="renk" data-c="${c}" class="${i === 2 ? 'secili' : ''}" style="background:${c}"></button>`).join('')}<button class="sil" aria-label="Temizle">${img('1f9f9')}</button></div>`);
-    const c = $('#tuval'), g = c.getContext('2d'), o = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * o; c.height = innerHeight * o; g.scale(o, o); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 17; let renk = D.renkKod.mavi; const p = new Map();
-    c.onpointerdown = e => { p.set(e.pointerId, [e.clientX, e.clientY]); g.fillStyle = renk; g.beginPath(); g.arc(e.clientX, e.clientY, 8.5, 0, 7); g.fill(); };
-    c.onpointermove = e => { const a = p.get(e.pointerId); if (!a) return; g.strokeStyle = renk; g.beginPath(); g.moveTo(...a); g.lineTo(e.clientX, e.clientY); g.stroke(); p.set(e.pointerId, [e.clientX, e.clientY]); };
+    const c = $('#tuval'), g = c.getContext('2d'); let renk = D.renkKod.mavi, k = 1; const p = new Map();
+    // Tuvalin ekrandaki gerçek yerine göre çizer; ekran döner ya da boyu değişirse resim korunur.
+    const boyutla = () => { const q = c.getBoundingClientRect(), o = Math.min(devicePixelRatio || 1, 2), w = Math.round(q.width * o), h = Math.round(q.height * o); if (!w || !h || (c.width === w && c.height === h)) return; const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; e.getContext('2d').drawImage(c, 0, 0); const k0 = k, ilk = !c.dataset.v; c.width = w; c.height = h; c.dataset.v = 1; k = o; if (!ilk) g.drawImage(e, 0, 0, e.width * k / k0, e.height * k / k0); };
+    const yer = e => { const q = c.getBoundingClientRect(); return [(e.clientX - q.left) * c.width / q.width, (e.clientY - q.top) * c.height / q.height]; };
+    const cizgi = (a, b) => { g.lineCap = g.lineJoin = 'round'; g.lineWidth = 17 * k; g.strokeStyle = renk; g.beginPath(); g.moveTo(...a); g.lineTo(b[0] + .01, b[1]); g.stroke(); };
+    boyutla(); const izle = new ResizeObserver(boyutla); izle.observe(c);
+    c.onpointerdown = e => { const a = yer(e); p.set(e.pointerId, a); cizgi(a, a); };
+    c.onpointermove = e => { const a = p.get(e.pointerId); if (!a) return; const b = yer(e); cizgi(a, b); p.set(e.pointerId, b); };
     c.onpointerup = c.onpointercancel = e => p.delete(e.pointerId);
-    dokunus(kutu(), '#boyalar button', b => { if (b.dataset.c) { renk = b.dataset.c; $('#boyalar .secili').classList.remove('secili'); b.classList.add('secili'); Ses.tini(600, 0, .4, .07); } else g.clearRect(0, 0, innerWidth, innerHeight); });
-    sor(S.ciz); await sonsuz(t);
+    dokunus(kutu(), '#boyalar button', b => { if (b.dataset.c) { renk = b.dataset.c; $('#boyalar .secili').classList.remove('secili'); b.classList.add('secili'); Ses.tini(600, 0, .4, .07); } else g.clearRect(0, 0, c.width, c.height); });
+    sor(S.ciz); try { await sonsuz(t); } finally { izle.disconnect(); }
   },
   async muzik(t) {
     zemin('gok'); const f = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25], c = ['#e5484d', '#f58a35', '#f7c531', '#48a860', '#3fb3b0', '#3f8fe0', '#8a5bc7', '#ef7fae'];
