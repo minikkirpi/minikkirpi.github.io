@@ -1,0 +1,94 @@
+/* Ses: hazır konuşmalar, ailenin kendi kayıtları (yalnızca bu telefonda, IndexedDB), yumuşak tınılar. */
+(function () {
+'use strict';
+let ctx, veri, dizin = {}, calan = null, jeton = 0, db = null;
+const kendi = new Set(), bellek = new Map();
+const ac = () => {
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch (e) {} }
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  return ctx;
+};
+addEventListener('pointerdown', ac, true); addEventListener('pointerup', ac, true);
+document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend().catch(() => {}) : ctx.resume().catch(() => {}); });
+
+const yukle = Promise.all([fetch('ses.json').then(r => r.json()), fetch('ses.mp3').then(r => r.arrayBuffer())]).then(([j, b]) => { dizin = j; veri = b; });
+yukle.catch(() => {});
+
+const dbAc = new Promise(res => {
+  try {
+    const i = indexedDB.open('minik-kirpi', 1);
+    i.onupgradeneeded = () => i.result.createObjectStore('ses');
+    i.onsuccess = () => { db = i.result; const k = db.transaction('ses').objectStore('ses').getAllKeys(); k.onsuccess = () => { k.result.forEach(x => kendi.add(x)); res(); }; k.onerror = res; };
+    i.onerror = i.onblocked = () => res();
+  } catch (e) { res(); }
+});
+const istek = (mod, f) => new Promise((ok, no) => {
+  if (!db) return no(new Error('depo yok'));
+  const t = db.transaction('ses', mod), r = f(t.objectStore('ses')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error);
+});
+
+async function tampon(m) {
+  if (bellek.has(m)) return bellek.get(m);
+  await yukle; await dbAc;
+  let ham;
+  if (kendi.has(m)) { try { const k = await istek('readonly', s => s.get(m)); ham = k.veri.slice(0); } catch (e) {} }
+  if (!ham) { const d = dizin[m]; if (!d) return null; ham = veri.slice(d[0], d[0] + d[1]); }
+  const b = await new Promise((ok, no) => { const p = ac().decodeAudioData(ham, ok, no); if (p && p.catch) p.catch(no); });
+  if (bellek.size > 60) bellek.delete(bellek.keys().next().value);
+  bellek.set(m, b); return b;
+}
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+const sus = () => { jeton++; if (calan) { try { calan.stop(); } catch (e) {} calan = null; } document.body.dispatchEvent(new CustomEvent('konus', { detail: false })); };
+
+/* Cümleleri sırayla söyler. Yeni bir söz gelirse öncekini keser ve false döner. */
+async function soyle(liste) {
+  sus(); const j = jeton; liste = [].concat(liste).filter(Boolean);
+  for (const m of liste) {
+    let b = null; try { b = await tampon(m); } catch (e) {}
+    if (j !== jeton) return false;
+    if (!b) { await bekle(700); if (j !== jeton) return false; continue; }
+    document.body.dispatchEvent(new CustomEvent('konus', { detail: true }));
+    await new Promise(r => {
+      const k = ctx.createBufferSource(), g = ctx.createGain(); k.buffer = b; g.gain.value = m.startsWith('fx:') ? .7 : 1; k.connect(g).connect(ctx.destination);
+      k.onended = r; calan = k; k.start(); setTimeout(r, b.duration * 1000 + 1500);
+    });
+    if (j !== jeton) return false;
+    await bekle(170); if (j !== jeton) return false;
+  }
+  document.body.dispatchEvent(new CustomEvent('konus', { detail: false }));
+  return true;
+}
+function tini(f, gec = 0, uz = 1.1, g = .16) {
+  const c = ac(), t = c.currentTime + gec, a = c.createGain(); a.connect(c.destination);
+  a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .02); a.gain.exponentialRampToValueAtTime(.0008, t + uz);
+  [[1, 1], [2, .22], [3.98, .07]].forEach(([k, s]) => { const o = c.createOscillator(), h = c.createGain(); o.type = 'sine'; o.frequency.value = f * k; h.gain.value = s; o.connect(h).connect(a); o.start(t); o.stop(t + uz + .05); });
+}
+const dogru = () => { tini(523.25); tini(659.25, .14); tini(783.99, .28, 1.5); };
+
+/* Kayıt: mikrofon yalnızca düğmeye basınca açılır, bitince kapatılır. Ses hiçbir yere gönderilmez. */
+let kayitci = null;
+async function kaydet(m) {
+  if (kayitci) return;
+  sus();
+  const akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const parca = [], r = new MediaRecorder(akis);
+  const son = new Promise((ok, no) => {
+    r.ondataavailable = e => e.data.size && parca.push(e.data);
+    r.onstop = async () => {
+      clearTimeout(sinir); akis.getTracks().forEach(t => t.stop()); kayitci = null;
+      try {
+        const v = await new Blob(parca, { type: r.mimeType }).arrayBuffer();
+        await ac().decodeAudioData(v.slice(0)); // çalınabildiğinden emin ol
+        await istek('readwrite', s => s.put({ veri: v, tur: r.mimeType }, m)); kendi.add(m); bellek.delete(m); ok();
+      } catch (e) { no(e); }
+    };
+  });
+  son.catch(() => {});
+  const sinir = setTimeout(() => r.state === 'recording' && r.stop(), 20000);
+  kayitci = r; r.start(); return son;
+}
+const kayitDur = () => kayitci && kayitci.state === 'recording' && kayitci.stop();
+const kayitSil = async m => { await istek('readwrite', s => s.delete(m)); kendi.delete(m); bellek.delete(m); };
+const hepsiniSil = async () => { await istek('readwrite', s => s.clear()); kendi.clear(); bellek.clear(); };
+window.Ses = { soyle, sus, tini, dogru, bekle, kaydet, kayitDur, kayitSil, hepsiniSil, kendi, hazir: Promise.all([yukle, dbAc]), kayitVar: () => !!(db && navigator.mediaDevices && window.MediaRecorder), varMi: m => !!dizin[m] };
+})();

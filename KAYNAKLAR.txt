@@ -1,0 +1,18 @@
+MİNİK KİRPİ - KAYNAKLAR
+
+Resimler: Microsoft Fluent Emoji, MIT lisansı. https://github.com/microsoft/fluentui-emoji (paket: @lobehub/fluent-emoji-3d)
+Konuşma: yapay ses. Supertonic 3 (Supertone Inc., OpenRAIL-M) ile önceden üretildi, gerçek bir kişinin sesi değildir.
+Hayvan ve doğa sesleri: Freesound kayıtları, ESC-50 derlemesinden (K. J. Piczak, https://github.com/karolpiczak/ESC-50, CC BY-NC 3.0). Kısaltıldı, ses düzeyi ayarlandı.
+
+kopek: Dog Barking (http://www.freesound.org/people/Jace/sounds/155312/) by Jace [CC0]
+kus: Sylvia communis (slavka gray). (http://www.freesound.org/people/urupin/sounds/159609/) by urupin [CC-BY]
+tren: 06-2011 Freight Train Pass #2.wav (http://www.freesound.org/people/lonemonk/sounds/122067/) by lonemonk [CC-BY]
+koyun: 110419-000_sheep_bleating.wav (http://www.freesound.org/people/reinsamba/sounds/119161/) by reinsamba [CC-BY]
+kurbaga: FrogsFLP.wav (http://www.freesound.org/people/daveincamas/sounds/71964/) by daveincamas [CC-BY]
+helikopter: Small Helicopter Takes Off (http://www.freesound.org/people/senorstudy/sounds/172649/) by senorstudy [CC0]
+yagmur: rain.mp3 (http://www.freesound.org/people/soundman9826/sounds/193339/) by soundman9826 [CC0]
+inek: bull 2 (C).wav (http://www.freesound.org/people/confusion_music/sounds/103424/) by confusion_music [CC-BY]
+saat: TicTac of a wall clock (http://www.freesound.org/people/felix.blume/sounds/170377/) by felix.blume [CC0]
+horoz: 20100418.marshes.storm.03.wav (http://www.freesound.org/people/dobroide/sounds/95035/) by dobroide [CC-BY]
+tavuk: Pieni kanala / Small henhouse, hens cackling (http://www.freesound.org/people/YleArkisto/sounds/248341/) by YleArkisto [CC-BY]
+kedi: Cat meowing x5 (http://www.freesound.org/people/peridactyloptrix/sounds/214759/) by peridactyloptrix [CC0]
